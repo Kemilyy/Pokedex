@@ -8,9 +8,11 @@ import StatBar from '../statBar/StatBar'
 interface PokemonDetailsProps {
     pokemon: Pokemon
     onClose: () => void
+    onEdit: (p: Pokemon) => void
+    onDelete: (p: Pokemon) => void
 }
 
-function PokemonDetails({ pokemon, onClose }: PokemonDetailsProps) {
+function PokemonDetails({ pokemon, onClose, onEdit, onDelete }: PokemonDetailsProps) {
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose()
@@ -38,6 +40,7 @@ function PokemonDetails({ pokemon, onClose }: PokemonDetailsProps) {
                 {STATS.map((s) => (
                     <StatBar key={s.key} label={s.label} value={pokemon.stats[s.key]} />
                 ))}
+                <div className="crud-actions"><button className="crud-button" onClick={() => onEdit(pokemon)}>Editar</button><button className="crud-button danger" onClick={() => onDelete(pokemon)}>Excluir</button></div>
             </div>
         </div>
     )

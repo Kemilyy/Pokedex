@@ -1,5 +1,6 @@
 
-import dadosJson from './data/pokedex-data.json'
+import PokemonForm from './components/pokemonForm/PokemonForm'
+import * as api from './services/api'
 import PokemonList from './components/pokemonList/PokemonList'
 import PokemonDetails from './components/pokemonDetails/PokemonDetails'
 import SearchBar from './components/searchBar/SearchBar'
@@ -9,27 +10,46 @@ import Trainers from './components/trainers/Trainers'
 import Favorites from './components/favorites/Favorites'
 import './App.css'
 
-import type { PokedexData } from './types/pokemon'
+import type { PokedexData, Pokemon } from './types/pokemon'
 import { TYPELESS } from './constants/pokedex'
 import { useEffect, useState } from 'react'
-
-const dados: PokedexData = dadosJson as PokedexData
-
-interface Trainer {
-  id: number
-  name: string
-  badges: number
-  pokemonIds: number[]
-}
-
-const treinadores = (
-  dadosJson as PokedexData & { trainers: Trainer[] }
-).trainers
 
 function App() {
   const [busca, setBusca] = useState('')
   const [tipoSelecionado, setTipoSelecionado] = useState('')
-  const [idSelecionado, setIdSelecionado] = useState<number | null>(null)
+  const [dados, setDados] = useState<PokedexData>({pokemon: [], types: [], trainers: []})
+  const [pokemonSelecionado, setPokemonSelecionado] = useState<Pokemon | null>(null)
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
+  const [formAberto, setFormAberto] = useState(false)
+  const [editando, setEditando] = useState<Pokemon | undefined>()
+  useEffect(() => {
+    let ativo = true
+    Promise.all([api.listar(), api.tipos(), api.treinadores()])
+      .then(([pokemon, types, trainers]) => { if (ativo) setDados({pokemon, types, trainers}) })
+      .catch(e => { if (ativo) setErro(String(e.message)) })
+      .finally(() => { if (ativo) setCarregando(false) })
+    return () => { ativo = false }
+  }, [])
+  async function selecionar(id: number) {
+    try { setErro(''); setPokemonSelecionado(await api.buscar(id)) }
+    catch (e) { setErro(String(e)) }
+  }
+  function abrirForm(p?: Pokemon) { setPokemonSelecionado(null); setEditando(p); setFormAberto(true) }
+  async function salvar(p: Pokemon) {
+    const salvo = editando ? await api.atualizar(p) : await api.cadastrar(p)
+    setDados(d => ({...d, pokemon: [...d.pokemon.filter(x => x.id !== salvo.id), salvo].sort((a,b) => a.id-b.id)}))
+    setFormAberto(false)
+  }
+  async function remover(p: Pokemon) {
+    if (!window.confirm(`Excluir ${p.name}?`)) return
+    try {
+      await api.excluir(p.id)
+      setDados(d => ({...d, pokemon: d.pokemon.filter(x => x.id !== p.id)}))
+      setFavoritos(f => f.filter(id => id !== p.id))
+      setPokemonSelecionado(null)
+    } catch (e) { setErro(String(e)) }
+  }
   const [paginaAtiva, setPaginaAtiva] = useState('pokedex')
 
   const [favoritos, setFavoritos] = useState<number[]>(() => {
@@ -56,10 +76,6 @@ function App() {
     return passaNaBusca && passaNoTipo
   })
 
-  const pokemonSelecionado = dados.pokemon.find(
-    (pokemon) => pokemon.id === idSelecionado
-  )
-
   function alternarFavorito(id: number) {
     setFavoritos((atuais) => 
       atuais.includes(id)
@@ -83,25 +99,27 @@ function App() {
     <>
       <Header
         paginaAtiva={paginaAtiva}
-        onMudarPagina={setPaginaAtiva}
+        onMudarPagina={pagina => { setPaginaAtiva(pagina); setPokemonSelecionado(null) }}
       />
 
       <main className="app">
-        {paginaAtiva === 'treinadores' ? (
+        {erro && <p role="alert">{erro}</p>}
+        {carregando ? <p>Carregando...</p> : paginaAtiva === 'treinadores' ? (
           <Trainers
-            trainers={treinadores}
+            trainers={dados.trainers}
             pokemons={dados.pokemon}
           />
         ) : paginaAtiva === 'favoritos' ? (
           <Favorites
             pokemons={pokemonsFavoritos}
-            onSelect={setIdSelecionado}
+            onSelect={selecionar}
             favoritos={favoritos}
             onToggleFavorite={alternarFavorito}
           />
         ) : (
           <>
             <h1>Pokédex</h1>
+            <button className="crud-button" onClick={() => abrirForm()}>+ Cadastrar Pokémon</button>
 
             <SearchBar
               value={busca}
@@ -121,20 +139,16 @@ function App() {
             ) : (
               <PokemonList
                 pokemons={pokemonsFiltrados}
-                onSelect={setIdSelecionado}
+                onSelect={selecionar}
                 favoritos={favoritos}
                 onToggleFavorite={alternarFavorito}
               />
             )}
 
-            {pokemonSelecionado && (
-              <PokemonDetails
-                pokemon={pokemonSelecionado}
-                onClose={() => setIdSelecionado(null)}
-              />
-            )}
           </>
         )}
+        {pokemonSelecionado && <PokemonDetails pokemon={pokemonSelecionado} onClose={() => setPokemonSelecionado(null)} onEdit={abrirForm} onDelete={remover} />}
+        {formAberto && <PokemonForm pokemon={editando} types={dados.types} onSave={salvar} onClose={() => setFormAberto(false)} />}
       </main>
     </>
   )
