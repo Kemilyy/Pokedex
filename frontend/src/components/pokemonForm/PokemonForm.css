@@ -4,6 +4,6 @@
 .form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 .pokemon-form .check-type {flex-direction:row;align-items:center;}
 .crud-actions {display:flex;gap:10px;justify-content:center;margin-top:12px;}
-.crud-button {border:0;border-radius:9px;padding:10px 16px;background:#cf3030;color:white;font-weight:700;cursor:pointer;margin-bottom:12px;}
+.crud-button {border:0;border-radius:9px;padding:10px 16px;background:var(--button-bg);color:white;font-weight:700;cursor:pointer;margin-bottom:12px;}
 .crud-button:disabled {opacity:.5;cursor:wait;}
 .crud-button.danger {background:#a71919;}

@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: 32px;
 
-  background: rgba(8, 10, 11, 0.94);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(16px);
 }
@@ -98,6 +98,77 @@
   white-space: nowrap;
 }
 
+:root[data-theme='light'] .header-link.active,
+:root[data-theme='light'] .header-link:hover {
+  color: var(--yellow);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 3px;
+  height: 42px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.theme-option {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.theme-option:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.theme-option.is-active {
+  background: var(--theme-active-bg);
+  color: var(--yellow);
+}
+
+.theme-separator {
+  color: var(--border-strong);
+  font-size: 15px;
+  line-height: 1;
+  user-select: none;
+}
+
+.theme-option svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+
 @media (max-width: 700px) {
   .header {
     min-height: auto;
@@ -117,9 +188,28 @@
   }
 
   .header-region {
-    margin-left: auto;
     font-size: 9px;
     letter-spacing: 1.2px;
+  }
+
+  .header-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 10px;
+  }
+
+  .theme-switch {
+    height: 38px;
+  }
+
+  .theme-option {
+    width: 28px;
+    height: 28px;
+  }
+
+  .theme-option svg {
+    width: 16px;
+    height: 16px;
   }
 
   .header-nav {
@@ -141,9 +231,16 @@
   }
 }
 
+@media (max-width: 380px) {
+  .header-region {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .header-logo,
-  .header-link {
+  .header-link,
+  .theme-option {
     transition: none;
   }
 }

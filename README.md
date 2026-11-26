@@ -4,7 +4,7 @@
 
 Integrantes: Kemily Eduardo da Luz e Letícia Xavier Abreu.
 
-A interface da Atividade 03 foi mantida e integrada à API: listagem, busca por nome/ID, filtro por tipo, detalhes, atributos, favoritos e treinadores. O formulário permite cadastrar e editar; o modal de detalhes permite excluir. As operações de cadastro, edição e exclusão persistem no MongoDB.
+A interface da Atividade 03 foi mantida e integrada à API: listagem, busca por nome/ID, filtro por tipo, detalhes, atributos, favoritos e treinadores. O botão de tema alterna entre os modos claro e escuro e guarda a preferência no navegador. O formulário permite cadastrar e editar; o modal de detalhes permite excluir. As operações de cadastro, edição e exclusão persistem no MongoDB.
 
 ## Executar tudo com Docker (recomendado)
 
@@ -163,6 +163,7 @@ O backend usa os tipos registrados no banco pelos IDs enviados. O ID deve ser po
 No `frontend`:
 
 ```powershell
+npm test
 npm run lint
 npm run build
 ```

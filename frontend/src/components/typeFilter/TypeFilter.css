@@ -31,13 +31,13 @@
 }
 
 .type-filter:hover {
-  border-color: #414950;
+  border-color: var(--border-strong);
   background-color: var(--surface-hover);
 }
 
 .type-filter:focus {
   border-color: var(--yellow);
-  box-shadow: 0 0 0 3px rgb(255 196 0 / 10%);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .type-filter option {

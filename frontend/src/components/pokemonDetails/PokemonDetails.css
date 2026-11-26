@@ -9,7 +9,7 @@
   justify-content: center;
   padding: 20px;
 
-  background: rgb(0 0 0 / 78%);
+  background: var(--overlay);
   backdrop-filter: blur(8px);
 
   animation: overlay-appear 180ms ease both;
@@ -27,16 +27,16 @@
   background:
     radial-gradient(
       ellipse at 50% 25%,
-      rgb(255 196 0 / 8%),
+      var(--warm-glow),
       transparent 55%
     ),
     var(--surface);
 
   color: var(--text);
-  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+  box-shadow: var(--shadow);
 
   scrollbar-width: thin;
-  scrollbar-color: #414950 var(--surface);
+  scrollbar-color: var(--border-strong) var(--surface);
 
   animation: modal-appear 220ms ease both;
 }
@@ -67,9 +67,9 @@
   margin: 0 0 24px;
   padding: 10px 14px;
 
-  border: 1px solid rgb(255 196 0 / 22%);
+  border: 1px solid var(--accent-border);
   border-radius: 10px;
-  background: rgb(255 196 0 / 6%);
+  background: var(--accent-soft);
 
   color: var(--yellow);
   font-size: 12px;
@@ -107,7 +107,7 @@
 
 .modal-close:hover {
   border-color: var(--yellow);
-  background: rgb(255 196 0 / 8%);
+  background: var(--accent-soft);
   color: var(--yellow);
 }
 

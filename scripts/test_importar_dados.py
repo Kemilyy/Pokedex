@@ -1,5 +1,7 @@
 import os
+import sys
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from importar_dados import MARCADOR, carregar, importar
@@ -33,7 +35,7 @@ class ImportacaoTest(unittest.TestCase):
         factory = MagicMock()
         factory.return_value.__enter__.return_value = client
         banco = preparar_banco(client)
-        with patch('pymongo.MongoClient', factory), patch.dict(os.environ, {
+        with patch.dict(sys.modules, {'pymongo': SimpleNamespace(MongoClient=factory)}), patch.dict(os.environ, {
             'MONGODB_URI': 'mongodb://localhost:27017/outro_banco'
         }), patch('builtins.print'):
             importar(os.environ['MONGODB_URI'])
@@ -51,7 +53,7 @@ class ImportacaoTest(unittest.TestCase):
         factory.return_value.__enter__.return_value = client
         banco = preparar_banco(client)
         banco['_pokedex_meta'].find_one.return_value = {'_id': MARCADOR}
-        with patch('pymongo.MongoClient', factory), patch('builtins.print'):
+        with patch.dict(sys.modules, {'pymongo': SimpleNamespace(MongoClient=factory)}), patch('builtins.print'):
             importar('mongodb://localhost:27017/pokedex', somente_inicial=True)
         for nome in ('pokemons', 'types', 'trainers'):
             banco[nome].update_one.assert_not_called()
@@ -63,7 +65,7 @@ class ImportacaoTest(unittest.TestCase):
         banco = preparar_banco(client)
         banco['_pokedex_meta'].find_one.return_value = None
         banco['pokemons'].update_one.side_effect = RuntimeError('interrupção')
-        with patch('pymongo.MongoClient', factory), self.assertRaises(RuntimeError):
+        with patch.dict(sys.modules, {'pymongo': SimpleNamespace(MongoClient=factory)}), self.assertRaises(RuntimeError):
             importar('mongodb://localhost:27017/pokedex', somente_inicial=True)
         banco['_pokedex_meta'].update_one.assert_not_called()
 

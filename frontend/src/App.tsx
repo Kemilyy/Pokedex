@@ -8,13 +8,20 @@ import TypeFilter from './components/typeFilter/TypeFilter'
 import Header from './components/header/Header'
 import Trainers from './components/trainers/Trainers'
 import Favorites from './components/favorites/Favorites'
+import { filtrarPokemons } from './utils/pokemonFilters'
 import './App.css'
 
 import type { PokedexData, Pokemon } from './types/pokemon'
-import { TYPELESS } from './constants/pokedex'
 import { useEffect, useState } from 'react'
 
 function App() {
+  const [tema, setTema] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('pokedex-theme') === 'light' ? 'light' : 'dark'
+    } catch {
+      return 'dark'
+    }
+  })
   const [busca, setBusca] = useState('')
   const [tipoSelecionado, setTipoSelecionado] = useState('')
   const [dados, setDados] = useState<PokedexData>({pokemon: [], types: [], trainers: []})
@@ -24,6 +31,15 @@ function App() {
   const [erro, setErro] = useState('')
   const [formAberto, setFormAberto] = useState(false)
   const [editando, setEditando] = useState<Pokemon | undefined>()
+  useEffect(() => {
+    document.documentElement.dataset.theme = tema
+    try {
+      localStorage.setItem('pokedex-theme', tema)
+    } catch {
+      // O tema permanece ativo até a página ser fechada se o armazenamento falhar.
+    }
+  }, [tema])
+
   useEffect(() => {
     let ativo = true
     Promise.all([api.listar(), api.tipos(), api.treinadores()])
@@ -68,20 +84,11 @@ function App() {
     }
   })
 
-  const textoBusca = busca.trim().toLowerCase()
-
-  const pokemonsFiltrados = dados.pokemon.filter((item) => {
-    const passaNaBusca =
-      item.name.toLowerCase().includes(textoBusca) ||
-      String(item.id).includes(textoBusca)
-
-    const passaNoTipo =
-      tipoSelecionado === '' ||
-      (tipoSelecionado === TYPELESS && item.types.length === 0) ||
-      item.types.some((t) => t.name === tipoSelecionado)
-
-    return passaNaBusca && passaNoTipo
-  })
+  const pokemonsFiltrados = filtrarPokemons(
+    dados.pokemon,
+    busca,
+    tipoSelecionado,
+  )
 
   function alternarFavorito(id: number) {
     setFavoritos((atuais) => 
@@ -108,6 +115,8 @@ function App() {
       <Header
         paginaAtiva={paginaAtiva}
         onMudarPagina={pagina => { setPaginaAtiva(pagina); setPokemonSelecionado(null) }}
+        tema={tema}
+        onSelecionarTema={setTema}
       />
 
       <main className="app">

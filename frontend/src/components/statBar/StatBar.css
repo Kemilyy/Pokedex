@@ -18,14 +18,14 @@
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: #292f35;
+  background: var(--stat-track);
 }
 
 .stat-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #d99c00, var(--yellow));
-  box-shadow: 0 0 10px rgb(255 196 0 / 18%);
+  background: linear-gradient(90deg, var(--yellow-start), var(--yellow));
+  box-shadow: 0 0 10px var(--accent-shadow);
   transition: width 400ms ease;
 }
 

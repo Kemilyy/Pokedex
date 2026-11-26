@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pokédex</title>
+    <script>
+      try {
+        if (localStorage.getItem('pokedex-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+        }
+      } catch {
+        // Usa o modo escuro padrão se o armazenamento do navegador estiver bloqueado.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

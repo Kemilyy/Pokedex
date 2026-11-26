@@ -49,7 +49,7 @@
 
 .trainer-card:hover {
   transform: translateY(-4px);
-  border-color: #5a5028;
+  border-color: var(--yellow);
   background: var(--surface-hover);
 }
 
@@ -103,7 +103,7 @@
   padding: 8px 4px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #0b0e10;
+  background: var(--surface-alt);
   text-align: center;
 }
 

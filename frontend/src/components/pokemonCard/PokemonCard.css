@@ -13,7 +13,7 @@
   background:
     radial-gradient(
       ellipse at 50% 36%,
-      rgb(255 196 0 / 7%),
+      var(--warm-glow),
       transparent 65%
     ),
     var(--surface);
@@ -30,7 +30,7 @@
 
 .pokemon-card:hover {
   transform: translateY(-5px);
-  border-color: rgb(255 196 0 / 55%);
+  border-color: var(--accent-border-strong);
   box-shadow: 0 12px 30px rgb(0 0 0 / 22%);
 }
 
@@ -214,6 +214,12 @@
   border-color: #929ba633;
 }
 
+:root[data-theme='light'] .type {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
 .pokemon-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -331,7 +337,7 @@
 .pokemon-favorite.is-favorite {
   color: var(--yellow);
   border-color: var(--yellow);
-  background: #29230b;
+  background: var(--favorite-bg);
 }
 
 .pokemon-favorite:focus-visible {
