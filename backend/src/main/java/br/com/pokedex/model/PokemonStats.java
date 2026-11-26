@@ -1,2 +1,11 @@
 package br.com.pokedex.model;
-public record PokemonStats(int hp, int attack, int defense, int specialAttack, int specialDefense, int speed) {}
+
+public record PokemonStats(
+    Integer hp,
+    Integer attack,
+    Integer defense,
+    Integer specialAttack,
+    Integer specialDefense,
+    Integer speed
+) {
+}

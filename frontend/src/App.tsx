@@ -20,6 +20,7 @@ function App() {
   const [dados, setDados] = useState<PokedexData>({pokemon: [], types: [], trainers: []})
   const [pokemonSelecionado, setPokemonSelecionado] = useState<Pokemon | null>(null)
   const [carregando, setCarregando] = useState(true)
+  const [tentativa, setTentativa] = useState(0)
   const [erro, setErro] = useState('')
   const [formAberto, setFormAberto] = useState(false)
   const [editando, setEditando] = useState<Pokemon | undefined>()
@@ -30,7 +31,12 @@ function App() {
       .catch(e => { if (ativo) setErro(String(e.message)) })
       .finally(() => { if (ativo) setCarregando(false) })
     return () => { ativo = false }
-  }, [])
+  }, [tentativa])
+  function recarregar() {
+    setErro('')
+    setCarregando(true)
+    setTentativa(t => t + 1)
+  }
   async function selecionar(id: number) {
     try { setErro(''); setPokemonSelecionado(await api.buscar(id)) }
     catch (e) { setErro(String(e)) }
@@ -55,7 +61,8 @@ function App() {
   const [favoritos, setFavoritos] = useState<number[]>(() => {
     try {
       const salvos = localStorage.getItem('pokemon-favoritos')
-      return salvos ? (JSON.parse(salvos) as number[]) : []
+      const ids: unknown = salvos ? JSON.parse(salvos) : []
+      return Array.isArray(ids) ? ids.filter((id): id is number => Number.isInteger(id) && id > 0) : []
     } catch {
       return []
     }
@@ -85,10 +92,11 @@ function App() {
   }
 
   useEffect(() => {
-    localStorage.setItem(
-      'pokemon-favoritos',
-      JSON.stringify(favoritos)
-    )
+    try {
+      localStorage.setItem('pokemon-favoritos', JSON.stringify(favoritos))
+    } catch {
+      // Os favoritos continuam disponíveis durante a sessão se o armazenamento estiver bloqueado.
+    }
   }, [favoritos])
 
   const pokemonsFavoritos = dados.pokemon.filter((pokemon) =>
@@ -103,7 +111,7 @@ function App() {
       />
 
       <main className="app">
-        {erro && <p role="alert">{erro}</p>}
+        {erro && <div role="alert"><p>{erro}</p><button className="crud-button" disabled={carregando} onClick={recarregar}>Tentar novamente</button></div>}
         {carregando ? <p>Carregando...</p> : paginaAtiva === 'treinadores' ? (
           <Trainers
             trainers={dados.trainers}
@@ -119,7 +127,7 @@ function App() {
         ) : (
           <>
             <h1>Pokédex</h1>
-            <button className="crud-button" onClick={() => abrirForm()}>+ Cadastrar Pokémon</button>
+            <button className="crud-button" disabled={!!erro} onClick={() => abrirForm()}>+ Cadastrar Pokémon</button>
 
             <SearchBar
               value={busca}

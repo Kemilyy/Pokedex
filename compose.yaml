@@ -1,0 +1,58 @@
+name: pokedex
+services:
+  mongo:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  importar:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/pokedex
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/pokedex
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      importar:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  verificar:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/pokedex
+      API_URL: http://frontend/api
+    command: ["python", "scripts/verificar_integracao.py"]
+    depends_on:
+      - frontend
+
+volumes:
+  mongo-data:

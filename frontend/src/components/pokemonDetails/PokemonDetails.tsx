@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { useModal } from '../../hooks/useModal'
 import './PokemonDetails.css'
 import type { Pokemon } from '../../types/pokemon'
 import { STATS } from '../../constants/stats'
 import { TYPELESS } from '../../constants/pokedex'
 import StatBar from '../statBar/StatBar'
+import PokemonImage from '../pokemonImage/PokemonImage'
 
 interface PokemonDetailsProps {
     pokemon: Pokemon
@@ -13,23 +14,16 @@ interface PokemonDetailsProps {
 }
 
 function PokemonDetails({ pokemon, onClose, onEdit, onDelete }: PokemonDetailsProps) {
-    useEffect(() => {
-        const handleKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose()
-        }
-        window.addEventListener('keydown', handleKey)
-        return () => window.removeEventListener('keydown', handleKey) 
-    }, [onClose])
+    const modalRef = useModal<HTMLDivElement>(onClose)
 
-    const url = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${pokemon.id}.png`
 
     return (
         <div className="overlay" onClick={onClose}>
-            <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div ref={modalRef} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-labelledby="pokemon-details-title" onClick={(e) => e.stopPropagation()}>
                 <button className="modal-close" onClick={onClose} aria-label="Fechar">✕</button>
 
-                <h2>#{String(pokemon.id).padStart(3, '0')} {pokemon.name}</h2>
-                <img src={url} alt="" />
+                <h2 id="pokemon-details-title">#{String(pokemon.id).padStart(3, '0')} {pokemon.name}</h2>
+                <PokemonImage id={pokemon.id} name={pokemon.name} />
 
                 <p>
                     {pokemon.types.length === 0

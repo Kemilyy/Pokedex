@@ -1,6 +1,7 @@
 
 import './Trainers.css'
 import type { Pokemon } from '../../types/pokemon'
+import PokemonImage from '../pokemonImage/PokemonImage'
 
 interface Trainer {
   id: number
@@ -45,8 +46,8 @@ function Trainers({ trainers, pokemons }: TrainersProps) {
               <h2>{trainer.name}</h2>
 
               <p className="trainer-pokemon-count">
-                {trainer.pokemonIds.length}{' '}
-                {trainer.pokemonIds.length === 1
+                {pokemonsDoTreinador.length}{' '}
+                {pokemonsDoTreinador.length === 1
                   ? 'Pokémon relacionado'
                   : 'Pokémon relacionados'}
               </p>
@@ -58,11 +59,7 @@ function Trainers({ trainers, pokemons }: TrainersProps) {
                     key={`${trainer.id}-${pokemon.id}-${index}`}
                     title={pokemon.name}
                   >
-                    <img
-                      src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${pokemon.id}.png`}
-                      alt={pokemon.name}
-                      loading="lazy"
-                    />
+                    <PokemonImage id={pokemon.id} name={pokemon.name} lazy />
                     <span>{pokemon.name}</span>
                   </div>
                 ))}

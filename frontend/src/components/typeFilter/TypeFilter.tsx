@@ -11,6 +11,7 @@ function TypeFilter({ types, value, onChange }: TypeFilterProps) {
     return (
         <select
             className="type-filter"
+            aria-label="Filtrar Pokémon por tipo"
             value={value}
             onChange={(e) => onChange(e.target.value)}
         >

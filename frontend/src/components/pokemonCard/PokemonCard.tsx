@@ -3,6 +3,7 @@ import './PokemonCard.css'
 import type { Pokemon } from '../../types/pokemon'
 import { STATS } from '../../constants/stats'
 import { TYPELESS } from '../../constants/pokedex'
+import PokemonImage from '../pokemonImage/PokemonImage'
 
 interface PokemonCardProps {
   pokemon: Pokemon
@@ -17,7 +18,6 @@ function PokemonCard({
   isFavorite,
   onToggleFavorite,
 }: PokemonCardProps) {
-  const url = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${pokemon.id}.png`
 
   return (
     <div
@@ -26,6 +26,7 @@ function PokemonCard({
       tabIndex={0}
       onClick={() => onSelect(pokemon.id)}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onSelect(pokemon.id)
@@ -53,7 +54,7 @@ function PokemonCard({
         {isFavorite ? '♥' : '♡'}
       </button>
 
-      <img src={url} alt={pokemon.name} />
+      <PokemonImage id={pokemon.id} name={pokemon.name} lazy />
 
       <h2 className="pokemon-name">{pokemon.name}</h2>
 
