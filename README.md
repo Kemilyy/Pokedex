@@ -5,7 +5,7 @@ React + Vite + TypeScript → Spring Boot → MongoDB.
 Integrantes: Kemily Eduardo da Luz e Letícia Xavier Abreu.
 
 ## Requisitos
-Java 21+, Maven, Node compatível com Vite, Python 3 e MongoDB Atlas (ou MongoDB local).
+Java 25+, Maven, Node compatível com Vite, Python 3 e MongoDB Atlas (ou MongoDB local).
 
 ## Executar no Windows
 Na raiz, obtenha o SQL original do professor (o arquivo incluído foi reconstruído a partir do JSON da Atividade 03):
